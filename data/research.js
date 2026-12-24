@@ -43,7 +43,7 @@ export const RESEARCH_DEFINITIONS = Object.freeze([
         "type": "building",
         "id": "wisp-hut",
         "name": "Wisp Hut",
-        "implemented": false
+        "implemented": true
       }
     ],
     "source": "Overall!H7:K7"

@@ -1,6 +1,9 @@
 # Crysdroid-Incremental
 A browser-based incremental game in development.
 
+## v0.0.5 — Phase 005
+Wisp Hut is revealed after Wisp Research. Base cost 25 Mana; next cost floor(25 × 1.1^owned), no active discounts. Each hut grants +0.2 Mana/s and +25 maximum Mana. No upkeep. Production runs on the existing 100 ms fixed-step engine while active; manual pause and hidden tabs stop production; resume manually. Reset restores resources, research, quantities and rates. No saves or offline gain.
+
 ## v0.0.4 — Phase 004
 Research is an instant, one-time purchase (provisional interaction timing). Summoning costs 150 Mana; Wisp Research costs 250 Mana and requires Summoning. Wisp Hut discovery is tracked, but purchasing and production are not implemented. Treant/Golem research unlocks are recorded as future content. Reset clears research; no persistence yet.
 
@@ -21,10 +24,11 @@ Use GitHub Pages (Settings > Pages > Deploy from a branch > main > / (root)), or
 - js/config.js: version and timing settings.
 - js/resources.js: resource state, visibility, capacity, additions, atomic spending, rate reporting.
 - js/ui.js: DOM rendering and accessible tab navigation.
-- js/production.js, js/upgrades.js: reserved system hooks; js/save.js: reserved persistence schema.
+- data/buildings.js / js/buildings.js: building definitions, costs, purchases and counts.
+- js/production.js: active-session automated generation; js/upgrades.js and js/save.js remain reserved.
 - assets/: reserved custom asset directories.
 
-Resource rates are metadata only: no automatic generation or consumption is active. Resources with unknown capacity cannot receive additions until configured. The sidebar stays present during tab navigation; it is not a save system. Engine pauses when page is hidden; resume manually. Development reset restores initial resource state and diagnostics. No building purchases, research, upgrades, lore changes or saves.
+Resource rates report nominal building generation; no upkeep is active. Resources with unknown capacity cannot receive additions until configured. The sidebar stays present during tab navigation; it is not a save system. Engine pauses when page is hidden; resume manually. Development reset restores initial resource state and diagnostics. No upgrades, lore changes or saves.
 
 ## Test
-With Node.js installed, run `npm test` (no dependencies to install). Browser smoke test: verify Mana 0 / 500, no other visible resources, all three tabs work without changing the sidebar, keyboard arrows navigate tabs, Gather Mana works across tabs, clamps at 500, disables at capacity and resets to zero; no purchase actions, diagnostic ticks run and pause/reset, and mobile layout fits.
+With Node.js installed, run `npm test` (no dependencies to install). Browser smoke test: verify Mana 0 / 500, no other visible resources, all three tabs work without changing the sidebar, keyboard arrows navigate tabs, Gather Mana works across tabs; complete Summoning and Wisp Research, buy Wisp Huts, confirm increasing costs and capacity, observe production, pause/resume/reset and check mobile layout.

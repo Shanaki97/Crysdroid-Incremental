@@ -1,5 +1,5 @@
 export const formatResource = n => new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(n);
-export function bindUI(config,resources,actions,research){
+export function bindUI(config,resources,actions,research,buildings,production){
  const get=id=>document.getElementById(id);
  const pause=get('pause'),reset=get('reset'),list=get('resource-list');
  get('version').textContent='v'+config.version;
@@ -35,7 +35,7 @@ export function bindUI(config,resources,actions,research){
    const message=action.atCapacity?'Mana storage full.':action.available?'+'+formatResource(action.baseGain)+' Mana per click':'Action unavailable.';
    if(gatherInfo.textContent!==message)gatherInfo.textContent=message;
  }
- gather.addEventListener('click',()=>{actions.execute('gather-mana');renderResources();renderAction();renderResearch();});
+ gather.addEventListener('click',()=>{actions.execute('gather-mana');renderResources();renderAction();renderResearch();renderBuildings();});
  let rows=new Map();
  function createRow(r){
    const make=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e;};
@@ -65,7 +65,7 @@ export function bindUI(config,resources,actions,research){
  }
  const researchList=get('research-list'),feedback=get('research-feedback');
  const researchRows=new Map();
- const clearFeedback=()=>{feedback.textContent='';};
+ const clearFeedback=()=>{feedback.textContent='';get('building-feedback').textContent='';};
  function createResearchRow(r){
    const root=document.createElement('article');root.className='research-card';
    const title=document.createElement('h3');title.textContent=r.name;
@@ -76,7 +76,7 @@ export function bindUI(config,resources,actions,research){
    const button=document.createElement('button');button.type='button';
    button.addEventListener('click',()=>{
      if(research.purchase(r.id))feedback.textContent=r.name+' completed.';
-     renderResources();renderAction();renderResearch();
+     renderResources();renderAction();renderResearch();renderBuildings();
    });
    root.append(title,cost,prerequisites,unlocks,status,button);researchList.append(root);
    return {root,status,button};
@@ -92,8 +92,41 @@ export function bindUI(config,resources,actions,research){
      if(row.button.textContent!==label)row.button.textContent=label;
      if(row.status.textContent!==status)row.status.textContent=status;
    }
-   const preview=research.isUnlocked('building','wisp-hut')?'Wisp Hut discovered — purchasing and production are coming in Phase 005.':'No buildings available.';
-   if(get('building-preview').textContent!==preview)get('building-preview').textContent=preview;
+ }
+ const buildingList=get('building-list'),buildingFeedback=get('building-feedback'),buildingRows=new Map();
+ function createBuildingRow(b){
+   const root=document.createElement('article');root.className='research-card building-card';
+   const title=document.createElement('h3');title.textContent=b.name;
+   const quantity=document.createElement('p');quantity.className='building-quantity';
+   const effect=document.createElement('p');effect.className='note';
+   effect.textContent=Object.entries(b.production).map(([id,n])=>'+'+formatResource(n)+' '+resources.get(id).name+'/s per building').join(', ');
+   const capacity=document.createElement('p');capacity.className='note';
+   capacity.textContent=Object.entries(b.capacityBonus).map(([id,n])=>'+'+formatResource(n)+' maximum '+resources.get(id).name+' per building').join(', ');
+   const total=document.createElement('p');total.className='note';
+   const cost=document.createElement('p');cost.className='note';
+   const button=document.createElement('button');button.type='button';
+   button.addEventListener('click',()=>{
+     if(buildings.purchase(b.id)){production.refreshRates();buildingFeedback.textContent=b.name+' constructed.';}
+     renderResources();renderAction();renderResearch();renderBuildings();
+   });
+   root.append(title,quantity,effect,capacity,total,cost,button);buildingList.append(root);
+   return {root,quantity,total,cost,button};
+ }
+ function renderBuildings(){
+   const visible=buildings.all().filter(b=>b.unlocked);
+   get('building-preview').hidden=visible.length>0;
+   const ids=new Set(visible.map(b=>b.id));
+   for(const [id,row] of buildingRows)if(!ids.has(id)){row.root.remove();buildingRows.delete(id);}
+   for(const b of visible){
+     if(!buildingRows.has(b.id))buildingRows.set(b.id,createBuildingRow(b));
+     const row=buildingRows.get(b.id);
+     row.quantity.textContent='Owned: '+formatResource(b.quantity);
+     row.total.textContent='Total: '+Object.entries(b.production).map(([id,n])=>'+'+formatResource(n*b.quantity)+' '+resources.get(id).name+'/s').join(', ');
+     row.cost.textContent=b.priceValid?'Next cost: '+Object.entries(b.cost).map(([id,n])=>formatResource(n)+' '+resources.get(id).name).join(' + '):'Cost exceeds supported range';
+     row.button.disabled=!b.available;
+     row.button.textContent='Build '+b.name;
+     row.root.dataset.status=b.available?'available':'unaffordable';
+   }
  }
  return {pause,reset,clearFeedback,render(state){
    get('status').textContent=state.running?'Running':'Paused';
@@ -103,5 +136,6 @@ export function bindUI(config,resources,actions,research){
    renderResources();
    renderAction();
    renderResearch();
+   renderBuildings();
  }};
 }

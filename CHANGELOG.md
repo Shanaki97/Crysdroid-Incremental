@@ -1,4 +1,10 @@
 # Changelog
+## 0.0.5 — Phase 005
+- Added Wisp Hut definition, research-gated purchases, quantity tracking, next-price scaling and capacity grants.
+- Implemented +0.2 Mana/s and +25 max Mana per Wisp Hut; passive production via fixed-step engine.
+- Verified workbook cost formula conflict; use floor(base × 1.1^owned) without discounts; future discounts applied outside exponent.
+- Added building and production tests and reset integration; no other buildings, upgrades, saves or offline production.
+
 ## 0.0.4 — Phase 004
 - Added modular research definitions, prerequisite and affordability checks, atomic purchases and completion tracking.
 - Added Summoning (150 Mana) and Wisp Research (250 Mana), source references, future unlock metadata and functional Research tab.
