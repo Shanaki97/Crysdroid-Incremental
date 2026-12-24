@@ -4,7 +4,7 @@ import {bindUI} from './ui.js';
 import {resources} from './resources.js';
 import {production} from './production.js';
 import {upgrades} from './upgrades.js';
-const ui=bindUI(CONFIG);
+const ui=bindUI(CONFIG,resources);
 const engine=createEngine(CONFIG,ui.render,[resources,production,upgrades]);
 ui.pause.addEventListener('click',()=>engine.running?engine.pause():engine.start());
 ui.reset.addEventListener('click',()=>engine.reset());

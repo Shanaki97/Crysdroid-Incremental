@@ -1,3 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crysdroid Incremental</title><link rel="stylesheet" href="./style.css"></head>
-<body><header><div><h1>Crysdroid Incremental</h1><p>Development foundation</p></div><span id="version"></span></header><main><aside><h2>Navigation</h2><button type="button" aria-current="page">Overview</button></aside><section><h2>System overview</h2><p>Gameplay systems are awaiting design approval.</p><div class="metrics"><article><h3>Engine status</h3><output id="status">Starting</output></article><article><h3>Session time</h3><output id="elapsed">0.0 s</output></article><article><h3>Simulation ticks</h3><output id="ticks">0</output></article></div><div class="controls"><button id="pause" type="button">Pause engine</button><button id="reset" type="button">Reset diagnostics</button></div><p class="note">Development diagnostics only. No gameplay progression or permanent saves. The engine pauses when this tab is hidden; resume manually.</p><noscript>JavaScript is required to run the game engine.</noscript></section></main><footer>Phase 001 · Technical foundation</footer><script type="module" src="./js/game.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Crysdroid Incremental</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="site-header"><div><h1>Crysdroid Incremental</h1><p>Resource system foundation</p></div><span id="version" class="version"></span></header>
+<main>
+  <aside class="sidebar" aria-label="Resources">
+    <h2>Resources</h2>
+    <div id="resource-list"></div>
+    <noscript>JavaScript is required.</noscript>
+  </aside>
+  <div class="workspace">
+    <nav class="tabs" role="tablist" aria-label="Game sections">
+      <button id="tab-buildings" role="tab" aria-selected="true" aria-controls="panel-buildings" type="button">Buildings</button>
+      <button id="tab-research" role="tab" aria-selected="false" aria-controls="panel-research" tabindex="-1" type="button">Research</button>
+      <button id="tab-upgrades" role="tab" aria-selected="false" aria-controls="panel-upgrades" tabindex="-1" type="button">Upgrades</button>
+    </nav>
+    <section id="panel-buildings" role="tabpanel" aria-labelledby="tab-buildings" tabindex="0"><h2>Buildings</h2><p class="note">Building definitions and purchases are not implemented yet.</p><div class="empty">No buildings available.</div></section>
+    <section id="panel-research" role="tabpanel" aria-labelledby="tab-research" tabindex="0" hidden><h2>Research</h2><p class="note">Research and unlocks will be introduced in a later phase.</p><div class="empty">No research available.</div></section>
+    <section id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" tabindex="0" hidden><h2>Upgrades</h2><p class="note">Upgrade effects and purchases are not implemented yet.</p><div class="empty">No upgrades available.</div></section>
+    <details class="diagnostics"><summary>Development diagnostics</summary>
+      <div class="metrics"><article><h3>Engine status</h3><output id="status">Starting</output></article><article><h3>Session time</h3><output id="elapsed">0.0 s</output></article><article><h3>Simulation ticks</h3><output id="ticks">0</output></article></div>
+      <div class="controls"><button id="pause" type="button">Pause engine</button><button id="reset" type="button">Reset development state</button></div>
+      <p class="note">Engine pauses when the tab is hidden; resume manually. Reset clears temporary resource state. No permanent saves or gameplay actions yet.</p>
+    </details>
+  </div>
+</main>
+<footer>Phase 002 · Resource System &amp; Game Interface</footer>
+<script type="module" src="./js/game.js"></script>
+</body>
+</html>
