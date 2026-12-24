@@ -1,0 +1,12 @@
+import {CONFIG} from './config.js';
+import {createEngine} from './engine.js';
+import {bindUI} from './ui.js';
+import {resources} from './resources.js';
+import {production} from './production.js';
+import {upgrades} from './upgrades.js';
+const ui=bindUI(CONFIG);
+const engine=createEngine(CONFIG,ui.render,[resources,production,upgrades]);
+ui.pause.addEventListener('click',()=>engine.running?engine.pause():engine.start());
+ui.reset.addEventListener('click',()=>engine.reset());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)engine.pause();});
+if(!document.hidden)engine.start();else engine.pause();
