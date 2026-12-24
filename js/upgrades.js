@@ -19,6 +19,7 @@ export function createUpgradeStore(definitions,resources,research){
   manualBonus(actionId){let n=0;for(const id of completed)n+=resolve(id).manualBonus[actionId]??0;return n;},
   buildingBonus(buildingId,resourceId){let n=0;for(const id of completed)n+=resolve(id).buildingBonus[buildingId]?.[resourceId]??0;return n;},
   buildingCostFactors(){return [...completed].map(id=>resolve(id).buildingCostMultiplier).filter(n=>n!==undefined);},
+  restoreCompleted(ids){const next=ids.map(id=>resolve(id).id);completed.clear();for(const id of next)completed.add(id);},
   update(_dt){},
   reset(){completed.clear();}
  };

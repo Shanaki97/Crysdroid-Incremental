@@ -1,4 +1,10 @@
 # Changelog
+## 0.0.8 — Phase 008
+- Added schema-versioned local saves, startup restore, 15-second autosave, lifecycle saves and manual save.
+- Added JSON backup export/import, validation, last-saved indicator and confirmed hard reset.
+- Recompute derived effects on restore; reject malformed, unsupported or prerequisite-inconsistent saves without overwriting protected data.
+- Added persistence tests. No offline gain or cloud save.
+
 ## 0.0.7 — Phase 007
 - Added Mana Well and future locked Totem; deferred Mana Chamber pending Wood/Stone cost interpretation.
 - Centralized capacity changes and exact rational exponential pricing, with discounts outside the exponent.

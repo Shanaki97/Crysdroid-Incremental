@@ -40,6 +40,7 @@ export function createBuildingStore(definitions,resources,research,upgrades=null
    for(const d of definitions)for(const [key,rate] of Object.entries(effectiveProduction(d)))total[key]=(total[key]??0)+rate*quantities.get(d.id);
    return total;
   },
+  restoreQuantities(counts){const next=definitions.map(d=>{const count=counts[d.id];if(!Number.isSafeInteger(count)||count<0)throw new RangeError('Invalid building count');return [d.id,count];});for(const [id,count] of next)quantities.set(id,count);},
   update(_dt){},
   reset(){for(const d of definitions)quantities.set(d.id,0);}
  };

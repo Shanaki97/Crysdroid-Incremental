@@ -15,6 +15,7 @@ export function createEngine(config,onRender,systems=[],scheduler={request:callb
     if(running && frame===null)frame=scheduler.request(step);
   }
   return {
+    refresh:render,
     start(){if(running)return;running=true;last=null;render();if(running&&frame===null)frame=scheduler.request(step);},
     pause(){running=false;if(frame!==null)scheduler.cancel(frame);frame=null;last=null;render();},
     reset(){state.elapsedMs=0;state.ticks=0;accumulator=0;last=null;for(const system of systems)system.reset?.();render();},

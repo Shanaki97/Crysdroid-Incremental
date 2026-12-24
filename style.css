@@ -37,3 +37,5 @@ footer{border-top:1px solid var(--border);border-bottom:0}
 .upgrade-group{margin:20px 0}.upgrade-group>h3{font-size:16px;color:var(--text)}.upgrade-card[data-status=locked]{opacity:.8}#upgrade-feedback{margin-top:12px;min-height:1.5em}
 
 .bulk-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}.bulk-controls span{font-size:14px;color:var(--muted);margin-right:4px}.bulk-controls button{padding:7px 12px}.bulk-controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#1a3538}
+
+.header-meta{display:grid;gap:4px;text-align:right}.header-meta .note{font-size:12px}.save-panel .controls{margin-bottom:8px}.save-panel .danger-button{border-color:#b76b72;color:#ffb6be}.save-panel [data-error=true]{color:#ffb6be}#save-status{margin:0;overflow-wrap:anywhere}

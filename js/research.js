@@ -15,6 +15,7 @@ export function createResearchStore(definitions,resources){
    completedIds(){return [...completed];},
    isUnlocked(type,id){return definitions.some(d=>completed.has(d.id)&&d.unlocks.some(u=>u.type===type&&u.id===id));},
    purchase(id){const r=get(id);if(!r.available||!resources.spend(r.cost))return false;completed.add(id);return true;},
+   restoreCompleted(ids){const next=ids.map(id=>resolve(id).id);completed.clear();for(const id of next)completed.add(id);},
    update(_dt){},
    reset(){completed.clear();}
  };
