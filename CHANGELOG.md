@@ -1,4 +1,10 @@
 # Changelog
+## 0.0.9 — Phase 009
+- Added timestamp-based passive offline generation (100%, configurable 8-hour cap), storage limits and welcome-back summary.
+- Checkpoint balances and timestamps before awarding rewards; protect future timestamps and reject stale local writes when detected.
+- Added hidden-tab/pagehide and return handling without duplicate claims, and preserved schema 1; imports do not grant historical offline gain.
+- Added offline regression tests. No cloud saving.
+
 ## 0.0.8 — Phase 008
 - Added schema-versioned local saves, startup restore, 15-second autosave, lifecycle saves and manual save.
 - Added JSON backup export/import, validation, last-saved indicator and confirmed hard reset.

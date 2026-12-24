@@ -1,6 +1,9 @@
 # Crysdroid-Incremental
 A browser-based incremental game in development.
 
+## v0.0.9 — Phase 009
+Offline production is 100% of passive rates for up to 8 hours per continuous absence (configurable in js/config.js), limited by remaining storage. Local saves from 0.0.8 retain schema 1. Startup and return from a hidden tab calculate from the saved timestamp; checkpoint balances and timestamp together before displaying a reward. No manual-click gains, construction, research or purchases while away. Future timestamps earn nothing and the timestamp high-water mark is preserved until the clock catches up. Invalid timestamps remain protected by existing save validation. Imports restore exact balances without offline rewards. An explicit manual pause stops active simulation but not a subsequent hidden/closed absence. Hidden/pagehide events share one checkpoint; returning resumes active simulation only if it was running before hiding. A failed checkpoint grants no offline reward. Local storage comparison rejects stale-tab writes when detected; simultaneous tabs are not a fully transactional multiplayer system. Prefer one tab; local saves and browser clocks are not tamper-proof. No cloud save.
+
 ## v0.0.8 — Phase 008
 Local browser saves use schema 1 and the key crysdroid-incremental.save. Auto-load on startup; auto-save every 15 seconds while visible and when hiding/leaving the page. Manual save, JSON export/import, timestamp indicator and confirmed hard reset. The save stores all nine balances, completed research and upgrades, building quantities, schema/game version and timestamp. Capacity, production, discounts and click bonuses are recalculated from current definitions; no offline gain. Invalid or unsupported saved data is preserved and automatic/manual saving is blocked until a valid import or confirmed hard reset. Import validates before replacing progress; if local write fails, progress is unchanged. Browser storage is origin/browser-profile specific; use export backups before clearing site data. Reset deletes old progress; subsequent auto-save may create a new empty save. Multiple open tabs are not coordinated (last save wins). No cloud sync.
 
@@ -34,10 +37,10 @@ Use GitHub Pages (Settings > Pages > Deploy from a branch > main > / (root)), or
 - js/resources.js: resource state, visibility, capacity, additions, atomic spending, rate reporting.
 - js/ui.js: DOM rendering and accessible tab navigation.
 - data/buildings.js / js/buildings.js: building definitions, costs, purchases and counts.
-- js/production.js: active-session automated generation; data/upgrades.js / js/upgrades.js provide upgrade definitions and effects; js/save.js handles versioned local persistence and validated backups.
+- js/production.js: active-session automated generation; data/upgrades.js / js/upgrades.js provide upgrade definitions and effects; js/save.js handles versioned local persistence and validated backups; js/offline.js computes capped offline rewards.
 - assets/: reserved custom asset directories.
 
-Resource rates report nominal building generation; no upkeep is active. Resources with unknown capacity cannot receive additions until configured. The sidebar stays present during tab navigation. Engine pauses when page is hidden; resume manually. Development reset restores initial resource state and diagnostics. No lore changes or offline gains.
+Resource rates report nominal building generation; no upkeep is active. Resources with unknown capacity cannot receive additions until configured. The sidebar stays present during tab navigation. Engine pauses when page is hidden; offline progress is applied on return. Development reset restores initial resource state and diagnostics. No lore changes.
 
 ## Test
 With Node.js installed, run `npm test` (no dependencies to install). Browser smoke test: verify Mana 0 / 500, no other visible resources, all three tabs work without changing the sidebar, keyboard arrows navigate tabs, Gather Mana works across tabs; complete Summoning and Wisp Research, buy Wisp Huts, confirm increasing costs and capacity, observe production, pause/resume/reset and check mobile layout.

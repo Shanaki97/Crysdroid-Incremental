@@ -3,6 +3,7 @@ import {RESEARCH_DEFINITIONS} from '../data/research.js';
 import {UPGRADE_DEFINITIONS} from '../data/upgrades.js';
 import {BUILDING_DEFINITIONS} from '../data/buildings.js';
 import {unitBuildingCost} from './modifiers.js';
+import {calculateOffline} from './offline.js';
 export const SAVE_SCHEMA_VERSION=1;
 export const SAVE_KEY='crysdroid-incremental.save';
 export const MAX_SAVE_BYTES=1024*1024;
@@ -70,6 +71,21 @@ export function createSaveCodec({resources,research,upgrades,buildings,productio
      research:research.completedIds(),upgrades:upgrades.completedIds(),
      buildings:Object.fromEntries(buildings.all().map(b=>[b.id,b.quantity]))}).save;
   },
+  prepareOffline(validated,now,policy){
+   // Derive the same additive per-building rates as the active production system,
+   // without mutating live state or trusting rates from a save file.
+   const {save}=validateSave(validated.save), owned=new Set(save.upgrades), rates={};
+   for(const d of BUILDING_DEFINITIONS){
+     for(const [id,base] of Object.entries(d.production)){
+       let bonus=0;
+       for(const u of UPGRADE_DEFINITIONS)if(owned.has(u.id))bonus+=u.buildingBonus[d.id]?.[id]??0;
+       const rate=Math.round((base+bonus)*1e9)/1e9;
+       rates[id]=(rates[id]??0)+rate*save.buildings[d.id];
+     }
+   }
+   const result=calculateOffline(validated,now,policy,rates);
+   return {validated:validateSave({...result.save,gameVersion:version}),summary:result.summary};
+  },
   restore(validated){
    // Revalidate at boundary; no arbitrary capacities or rates are trusted.
    const {save,capacities}=validateSave(validated.save);
@@ -86,45 +102,73 @@ export function createSaveCodec({resources,research,upgrades,buildings,productio
  };
 }
 // Storage is supplied lazily so SecurityError accessing localStorage is handled too.
-export function createSaveManager(codec,{getStorage,now=()=>Date.now()}){
- let lastSavedAt=null,blocked=false,message='No local save yet.',error=false;
- const status=()=>({lastSavedAt,blocked,message,error});
+export function createSaveManager(codec,{getStorage,now=()=>Date.now(),offlinePolicy=null}){
+ let lastSavedAt=null,blocked=false,message='No local save yet.',error=false,offlineSummary=null,observed=null;
+ const status=()=>({lastSavedAt,blocked,message,error,offlineSummary});
  const fail=(prefix,e)=>{message=prefix+': '+(e?.message??String(e));error=true;return false;};
  const ok=(msg)=>{message=msg;error=false;return true;};
+ function verifyCurrent(storage){
+   if(storage.getItem(SAVE_KEY)!==observed){blocked=true;throw new Error('Save changed in another tab. Reload or export your current progress.');}
+ }
+ function write(storage,data,replace=false){
+   if(!replace)verifyCurrent(storage);
+   const text=JSON.stringify(data);storage.setItem(SAVE_KEY,text);observed=text;lastSavedAt=data.savedAt;
+ }
+ function checkpointOffline(storage,validated){
+   const prepared=codec.prepareOffline(validated,now(),offlinePolicy);
+   // Persist the new balances and timestamp together before publishing rewards.
+   write(storage,prepared.validated.save);
+   codec.restore(prepared.validated);
+   offlineSummary=prepared.summary;
+ }
  return {
   status,
   load(){
+   offlineSummary=null;
    try{
-     const text=getStorage().getItem(SAVE_KEY);
+     const storage=getStorage(),text=storage.getItem(SAVE_KEY);observed=text;
      if(text===null)return ok('New game — no local save yet.');
      const validated=parseSave(text);
      codec.restore(validated);lastSavedAt=validated.save.savedAt;blocked=false;
+     if(offlinePolicy){
+       try{checkpointOffline(storage,validated);}
+       catch(e){return fail('Save loaded; offline reward not applied',e);}
+     }
      return ok('Local save loaded.');
    }catch(e){blocked=true;return fail('Local save could not be loaded; existing data protected',e);}
   },
-  save(){
-   if(blocked)return fail('Local save protected',new Error('Import a valid backup or confirm hard reset to replace it.'));
+  resumeOffline(){
+   offlineSummary=null;
+   if(!offlinePolicy||blocked||observed===null)return false;
    try{
-     const data=codec.capture(now());
-     getStorage().setItem(SAVE_KEY,JSON.stringify(data));lastSavedAt=data.savedAt;
+     const storage=getStorage();verifyCurrent(storage);
+     // A hidden-session claim starts from the checkpoint created at suspension.
+     checkpointOffline(storage,parseSave(observed));
+     return ok('Offline progress saved.');
+   }catch(e){return fail('Offline reward not applied',e);}
+  },
+  save(){
+   if(blocked)return fail('Local save protected',new Error('Reload, import a valid backup or confirm hard reset to replace it.'));
+   try{
+     const data=codec.capture(Math.max(now(),lastSavedAt??0));
+     write(getStorage(),data);
      return ok('Saved locally.');
    }catch(e){return fail('Local save failed',e);}
   },
-  exportText(){return JSON.stringify(codec.capture(now()),null,2);},
+  exportText(){return JSON.stringify(codec.capture(Math.max(now(),lastSavedAt??0)),null,2);},
   importText(text){
    let validated;
    try{validated=parseSave(text);}catch(e){return fail('Import rejected',e);}
    try{
-     // Write the validated replacement before applying it. A failed write leaves live progress intact.
-     const data={...validated.save,savedAt:now()};
-     const replacement=validateSave(data);
-     getStorage().setItem(SAVE_KEY,JSON.stringify(replacement.save));
-     codec.restore(replacement);lastSavedAt=data.savedAt;blocked=false;
+     // Explicit imports restore exact balances, never historical offline rewards.
+     const replacement=validateSave({...validated.save,savedAt:Math.max(now(),validated.save.savedAt)});
+     write(getStorage(),replacement.save,true);
+     codec.restore(replacement);blocked=false;offlineSummary=null;
      return ok('Backup imported and saved locally.');
    }catch(e){return fail('Import failed',e);}
   },
   clear(){
-   try{getStorage().removeItem(SAVE_KEY);lastSavedAt=null;blocked=false;return ok('Local save deleted. New game.');}
+   try{getStorage().removeItem(SAVE_KEY);observed=null;lastSavedAt=null;blocked=false;offlineSummary=null;return ok('Local save deleted. New game.');}
    catch(e){return fail('Could not delete local save',e);}
   }
  };
