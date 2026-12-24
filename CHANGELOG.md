@@ -1,4 +1,10 @@
 # Changelog
+## 0.0.6 — Phase 006
+- Added seven one-time upgrades, prerequisite checks, atomic purchases and completion tracking.
+- Added four manual Mana bonuses with storage effects, three additive Wisp Hut production bonuses and live UI updates.
+- Mana Pylon requires future Pylon Research; Hut upgrades require Wisp Research provisionally; no invented sequential gates.
+- Added regression tests and reset integration. No advanced upgrades or persistence.
+
 ## 0.0.5 — Phase 005
 - Added Wisp Hut definition, research-gated purchases, quantity tracking, next-price scaling and capacity grants.
 - Implemented +0.2 Mana/s and +25 max Mana per Wisp Hut; passive production via fixed-step engine.

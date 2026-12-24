@@ -1,9 +1,9 @@
 {
   "name": "crysdroid-incremental",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/resources.test.js && node tests/actions.test.js && node tests/research.test.js && node tests/buildings.test.js"
+    "test": "node tests/engine.test.js && node tests/resources.test.js && node tests/actions.test.js && node tests/research.test.js && node tests/buildings.test.js && node tests/upgrades.test.js"
   }
 }

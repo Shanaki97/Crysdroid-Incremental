@@ -1,0 +1,44 @@
+import {createUpgradeStore} from '../js/upgrades.js';
+import {createResourceStore} from '../js/resources.js';
+import {RESOURCE_DEFINITIONS} from '../data/resources.js';
+import {createResearchStore} from '../js/research.js';
+import {RESEARCH_DEFINITIONS} from '../data/research.js';
+import {createActions} from '../js/actions.js';
+import {ACTION_DEFINITIONS} from '../data/actions.js';
+import {createBuildingStore} from '../js/buildings.js';
+import {BUILDING_DEFINITIONS} from '../data/buildings.js';
+import {createProductionSystem} from '../js/production.js';
+import {UPGRADE_DEFINITIONS} from '../data/upgrades.js';
+import {createEngine} from '../js/engine.js';
+import {CONFIG} from '../js/config.js';
+function upgradeChecks(createUpgradeStore,createResourceStore,resourceDefs,createResearchStore,researchDefs,createActions,actionDefs,createBuildingStore,buildingDefs,createProductionSystem,upgradeDefs,createEngine,CONFIG){
+ const s=createResourceStore(resourceDefs),r=createResearchStore(researchDefs,s),u=createUpgradeStore(upgradeDefs,s,r),a=createActions(actionDefs,s,u),b=createBuildingStore(buildingDefs,s,r,u),p=createProductionSystem(s,b);
+ let n=0;const check=(x,m)=>{if(!x)throw Error(m);n++;};const close=(a,b)=>Math.abs(a-b)<1e-8;const fill=()=>s.add('mana',s.get('mana').capacity);
+ check(u.all().length===7&&u.get('mana-pentagram').cost.mana===100&&u.get('mana-crystal').cost.mana===500&&u.get('mana-orb').cost.mana===2500&&u.get('mana-pylon').cost.mana===10000,'source costs');
+ check(!u.purchase('mana-pentagram')&&a.get('gather-mana').gain===1,'insufficient funds/base');
+ fill();check(!u.purchase('hut-upgrade-1')&&s.get('mana').amount===500,'hut gate');
+ check(u.purchase('mana-pentagram')&&s.get('mana').amount===400&&s.get('mana').capacity===1000&&a.get('gather-mana').gain===2,'pentagram');
+ check(!u.purchase('mana-pentagram')&&s.get('mana').amount===400&&s.get('mana').capacity===1000,'duplicate blocked');
+ check(a.execute('gather-mana')===2,'effective manual action');
+ fill();check(u.purchase('mana-crystal')&&s.get('mana').amount===500&&s.get('mana').capacity===2500&&a.get('gather-mana').gain===4,'crystal');
+ fill();check(u.purchase('mana-orb')&&s.get('mana').amount===0&&s.get('mana').capacity===5500&&a.get('gather-mana').gain===8,'orb');
+ s.setCapacity('mana',20000);fill();check(!u.purchase('mana-pylon')&&s.get('mana').amount===20000&&u.get('mana-pylon').status==='locked','future pylon research lock even when affordable');
+ check(r.purchase('summoning')&&r.purchase('wisp-research')&&b.purchase('wisp-hut'),'research and building retained');
+ check(u.purchase('hut-upgrade-1')&&close(b.get('wisp-hut').production.mana,.4),'hut I additive');
+ check(u.purchase('hut-upgrade-2')&&close(b.rates().mana,.8),'hut II additive');
+ const cap=s.get('mana').capacity;
+ check(u.purchase('hut-upgrade-3')&&close(b.rates().mana,1.6)&&s.get('mana').capacity===cap,'hut III additive no storage');
+ check(b.purchase('wisp-hut')&&close(b.rates().mana,3.2),'new huts receive modifiers');
+ p.refreshRates();check(close(s.get('mana').generation,3.2),'live rate');
+ const before=s.get('mana').amount;p.update(1);check(close(s.get('mana').amount,before+3.2),'passive production with upgrades');
+ fill();check(a.execute('gather-mana')===0,'storage cap remains');
+ const snapshot=u.get('hut-upgrade-1');snapshot.buildingBonus['wisp-hut'].mana=999;check(close(u.buildingBonus('wisp-hut','mana'),1.4),'snapshot isolation');
+ const engine=createEngine(CONFIG,()=>{},[s,r,u,b,p],{request:()=>1,cancel:()=>{}});engine.reset();
+ check(u.completedIds().length===0&&a.get('gather-mana').gain===1&&b.get('wisp-hut').quantity===0&&s.get('mana').capacity===500&&s.get('mana').generation===0,'reset');
+ // A future research definition should allow the real Pylon purchase without changing the upgrade engine.
+ const syntheticResearch={all:()=>[{id:'pylon-research',completed:true}]};
+ const future=createUpgradeStore(upgradeDefs,s,syntheticResearch);s.setCapacity('mana',10000);fill();
+ check(future.purchase('mana-pylon')&&s.get('mana').amount===0&&s.get('mana').capacity===20000&&future.manualBonus('gather-mana')===8,'future pylon effects');
+ return n+' upgrade checks passed';
+}
+console.log(upgradeChecks(createUpgradeStore,createResourceStore,RESOURCE_DEFINITIONS,createResearchStore,RESEARCH_DEFINITIONS,createActions,ACTION_DEFINITIONS,createBuildingStore,BUILDING_DEFINITIONS,createProductionSystem,UPGRADE_DEFINITIONS,createEngine,CONFIG));
