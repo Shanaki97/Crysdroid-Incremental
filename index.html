@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="site-header"><div><h1>Crysdroid Incremental</h1><p>Manual Mana gathering</p></div><span id="version" class="version"></span></header>
+<header class="site-header"><div><h1>Crysdroid Incremental</h1><p>Research and discovery</p></div><span id="version" class="version"></span></header>
 <main>
   <aside class="sidebar" aria-label="Resources">
     <h2>Resources</h2>
@@ -21,17 +21,17 @@
       <button id="tab-research" role="tab" aria-selected="false" aria-controls="panel-research" tabindex="-1" type="button">Research</button>
       <button id="tab-upgrades" role="tab" aria-selected="false" aria-controls="panel-upgrades" tabindex="-1" type="button">Upgrades</button>
     </nav>
-    <section id="panel-buildings" role="tabpanel" aria-labelledby="tab-buildings" tabindex="0"><h2>Buildings</h2><p class="note">Building definitions and purchases are not implemented yet.</p><div class="empty">No buildings available.</div></section>
-    <section id="panel-research" role="tabpanel" aria-labelledby="tab-research" tabindex="0" hidden><h2>Research</h2><p class="note">Research and unlocks will be introduced in a later phase.</p><div class="empty">No research available.</div></section>
+    <section id="panel-buildings" role="tabpanel" aria-labelledby="tab-buildings" tabindex="0"><h2>Buildings</h2><p id="building-note" class="note">Building purchases and production will arrive in Phase 005.</p><div id="building-preview" class="empty">No buildings available.</div></section>
+    <section id="panel-research" role="tabpanel" aria-labelledby="tab-research" tabindex="0" hidden><h2>Research</h2><p class="note">Spend Mana to complete research and unlock new discoveries.</p><div id="research-list" class="research-list"></div><p id="research-feedback" class="note" role="status"></p></section>
     <section id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" tabindex="0" hidden><h2>Upgrades</h2><p class="note">Upgrade effects and purchases are not implemented yet.</p><div class="empty">No upgrades available.</div></section>
     <details class="diagnostics"><summary>Development diagnostics</summary>
       <div class="metrics"><article><h3>Engine status</h3><output id="status">Starting</output></article><article><h3>Session time</h3><output id="elapsed">0.0 s</output></article><article><h3>Simulation ticks</h3><output id="ticks">0</output></article></div>
       <div class="controls"><button id="pause" type="button">Pause engine</button><button id="reset" type="button">Reset development state</button></div>
-      <p class="note">Engine pauses when the tab is hidden; resume manually. Reset clears temporary resource state. No permanent saves; manual gathering is available.</p>
+      <p class="note">Engine pauses when the tab is hidden; resume manually. Reset clears temporary resource state. No permanent saves; manual gathering and research are available.</p>
     </details>
   </div>
 </main>
-<footer>Phase 003 · Gather Mana &amp; Manual Actions</footer>
+<footer>Phase 004 · Research System</footer>
 <script type="module" src="./js/game.js"></script>
 </body>
 </html>

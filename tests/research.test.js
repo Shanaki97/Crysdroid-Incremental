@@ -1,0 +1,33 @@
+import {createResearchStore} from '../js/research.js';
+import {createResourceStore} from '../js/resources.js';
+import {RESOURCE_DEFINITIONS} from '../data/resources.js';
+import {RESEARCH_DEFINITIONS} from '../data/research.js';
+import {createActions} from '../js/actions.js';
+import {ACTION_DEFINITIONS} from '../data/actions.js';
+import {createEngine} from '../js/engine.js';
+import {CONFIG} from '../js/config.js';
+function researchChecks(createResearchStore,createResourceStore,resourceDefs,researchDefs,createActions,actionDefs,createEngine,CONFIG){
+ const s=createResourceStore(resourceDefs),r=createResearchStore(researchDefs,s),a=createActions(actionDefs,s);
+ let n=0;const check=(x,m)=>{if(!x)throw Error(m);n++;};
+ check(r.all().length===2&&r.get('summoning').cost.mana===150&&r.get('wisp-research').cost.mana===250,'source costs');
+ check(r.get('summoning').status==='unaffordable'&&r.get('wisp-research').status==='locked','initial states');
+ for(let i=0;i<250;i++)a.execute('gather-mana');
+ check(!r.purchase('wisp-research')&&s.get('mana').amount===250,'prerequisite cannot be bypassed');
+ check(r.get('summoning').available&&r.purchase('summoning')&&s.get('mana').amount===100,'summoning exact spend');
+ check(r.isCompleted('summoning')&&r.get('summoning').status==='completed','completion');
+ check(!r.purchase('summoning')&&s.get('mana').amount===100,'no duplicate purchases');
+ check(r.isUnlocked('research','wisp-research')&&r.get('wisp-research').status==='unaffordable','unlock and affordability');
+ check(!r.purchase('wisp-research')&&s.get('mana').amount===100,'insufficient funds protected');
+ for(let i=0;i<150;i++)a.execute('gather-mana');
+ check(r.purchase('wisp-research')&&s.get('mana').amount===0,'wisp exact spend');
+ check(r.isUnlocked('building','wisp-hut')&&r.completedIds().length===2,'unlock metadata');
+ check(s.visible().length===1&&s.get('mana').generation===0,'no production or resource reveal');
+ check(!r.purchase('wisp-research'),'duplicate wisp blocked');
+ const snap=r.get('summoning');snap.cost.mana=0;snap.unlocks[0].name='changed';
+ check(r.get('summoning').cost.mana===150&&r.get('summoning').unlocks[0].name==='Wisp Research','snapshot isolation');
+ let threw=false;try{r.purchase('unknown');}catch{threw=true;}check(threw,'unknown research rejected');
+ const e=createEngine(CONFIG,()=>{},[s,r],{request:()=>1,cancel:()=>{}});e.reset();
+ check(r.completedIds().length===0&&s.get('mana').amount===0&&r.get('wisp-research').status==='locked','engine reset integration');
+ return n+' research checks passed';
+}
+console.log(researchChecks(createResearchStore,createResourceStore,RESOURCE_DEFINITIONS,RESEARCH_DEFINITIONS,createActions,ACTION_DEFINITIONS,createEngine,CONFIG));

@@ -5,3 +5,6 @@ All resources start at zero with zero rates as a neutral development state, not 
 
 ## Manual actions (Phase 003)
 Overall!B3 names Gather Mana. Overall!D4:F7 and D53:F53 list future upgrades; their effects are not applied. No unupgraded click value is specified, so data/actions.js uses 1 Mana per click as an explicitly provisional test value.
+
+## Research (Phase 004)
+Overall!H3:K5: Summoning, 150 Mana, no prerequisite; unlocks Wisp, Treant and Golem Research. Overall!H7:K7: Wisp Research, 250 Mana, requires Summoning, unlocks Wisp Hut. Only Summoning and Wisp Research are implemented. Unlock metadata does not enable building purchases or future research. Immediate completion and visible locked cards are provisional interface decisions; workbook has no research duration.

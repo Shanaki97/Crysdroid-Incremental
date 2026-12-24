@@ -1,4 +1,10 @@
 # Changelog
+## 0.0.4 — Phase 004
+- Added modular research definitions, prerequisite and affordability checks, atomic purchases and completion tracking.
+- Added Summoning (150 Mana) and Wisp Research (250 Mana), source references, future unlock metadata and functional Research tab.
+- Wisp Hut discovery preview only; no building purchases, production, or saves.
+- Added research regression tests and reset integration.
+
 ## 0.0.3 — Phase 003
 - Added manual action definitions and Gather Mana button across tabs.
 - Provisional base gain of 1 Mana per click (unupgraded value unspecified in workbook).

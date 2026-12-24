@@ -1,6 +1,9 @@
 # Crysdroid-Incremental
 A browser-based incremental game in development.
 
+## v0.0.4 — Phase 004
+Research is an instant, one-time purchase (provisional interaction timing). Summoning costs 150 Mana; Wisp Research costs 250 Mana and requires Summoning. Wisp Hut discovery is tracked, but purchasing and production are not implemented. Treant/Golem research unlocks are recorded as future content. Reset clears research; no persistence yet.
+
 ## v0.0.3 — Phase 003
 Gather Mana is the first manual action. Provisional base gain: 1 Mana per click in data/actions.js; Overall!B3 names the action but does not specify its unupgraded gain. Mana starts at 0 / 500. The button is disabled at capacity and reenabled after spending or reset. Manual actions are independent of simulation pause. No automatic production or persistence.
 
