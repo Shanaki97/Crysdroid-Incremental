@@ -1,0 +1,37 @@
+import {simulateManaAge,storageCeilings} from '../scripts/simulate.mjs';
+import {createEngine} from '../js/engine.js';
+import {CONFIG} from '../js/config.js';
+import {calculateOffline} from '../js/offline.js';
+import {createSaveCodec,createSaveManager,validateSave,SAVE_KEY} from '../js/save.js';
+import {RESOURCE_DEFINITIONS} from '../data/resources.js';
+import {createResourceStore} from '../js/resources.js';
+import {researchFor} from '../js/research.js';
+import {upgradesFor} from '../js/upgrades.js';
+import {buildingsFor} from '../js/buildings.js';
+import {createProductionSystem} from '../js/production.js';
+function alphaChecks(){
+ let n=0;const check=(ok,msg)=>{if(!ok)throw Error(msg);n++;};
+ const active=simulateManaAge(2),idle=simulateManaAge(0);
+ check(active.at(-1).seconds===831&&idle.at(-1).seconds===2188.5,'baseline pacing preserved');
+ check(active.at(-1).rate===16&&active.at(-1).capacity===10750,'alpha economy');
+ check(storageCeilings().map(x=>x.huts).join(',')==='44,47,53,60,65','storage ceilings');
+ let renders=0,ticks=0,seq=0;const pending=new Map(),scheduler={request(fn){pending.set(++seq,fn);return seq;},cancel(id){pending.delete(id);}};
+ const e=createEngine(CONFIG,()=>renders++,[{update(){ticks++;}}],scheduler);
+ const step=ms=>{const fs=[...pending.values()];pending.clear();fs.forEach(fn=>fn(ms));};
+ e.start();step(0);step(16);step(32);step(48);check(renders===1&&ticks===0,'no redundant render between ticks');
+ step(100);check(renders===2&&ticks===1,'render after tick');e.refresh();check(renders===3,'immediate refresh');e.pause();
+ const s=createResourceStore(RESOURCE_DEFINITIONS),r=researchFor(s),u=upgradesFor(s,r),b=buildingsFor(s,r,u),p=createProductionSystem(s,b);
+ const codec=createSaveCodec({resources:s,research:r,upgrades:u,buildings:b,production:p,version:CONFIG.version});
+ const old={...codec.capture(1000),gameVersion:'0.0.8',research:['summoning','wisp-research'],buildings:{'wisp-hut':1},resources:{...codec.capture(1000).resources,mana:0.123456789123}};
+ const policy={maxSeconds:28800,efficiency:1};
+ check(calculateOffline(validateSave(old),1000,policy,{mana:.2}).save.resources.mana===old.resources.mana,'zero time exact balance');
+ const map=new Map([[SAVE_KEY,JSON.stringify(old)]]),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};let time=2000;
+ const m=createSaveManager(codec,{getStorage:()=>storage,now:()=>time,offlinePolicy:policy});
+ check(m.load()&&s.get('mana').amount>old.resources.mana&&m.status().lastSavedAt===time,'v0.0.8 migration-free offline load');
+ check(m.save(),'checkpoint');s.add('mana',1);const before=s.get('mana').amount;time+=10000;
+ check(!m.resumeOffline()&&s.get('mana').amount===before,'no rollback of modified live progress');
+ map.set(SAVE_KEY,JSON.stringify({...old,savedAt:time}));
+ check(!m.checkExternalChange()&&m.status().blocked&&!m.save(),'external conflict protects save');
+ console.log(n+' alpha audit checks passed');
+}
+alphaChecks();

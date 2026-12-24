@@ -7,11 +7,13 @@ export function createEngine(config,onRender,systems=[],scheduler={request:callb
     if(!running)return;
     if(last!==null)accumulator+=Math.min(Math.max(now-last,0),config.maxFrameMs);
     last=now;
+    let changed=false;
     while(accumulator>=config.tickMs){
+      changed=true;
       for(const system of systems)system.update(config.tickMs/1000);
       state.elapsedMs+=config.tickMs; state.ticks++; accumulator-=config.tickMs;
     }
-    render();
+    if(changed)render();
     if(running && frame===null)frame=scheduler.request(step);
   }
   return {

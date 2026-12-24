@@ -74,7 +74,7 @@ export function createSaveCodec({resources,research,upgrades,buildings,productio
   prepareOffline(validated,now,policy){
    // Derive the same additive per-building rates as the active production system,
    // without mutating live state or trusting rates from a save file.
-   const {save}=validateSave(validated.save), owned=new Set(save.upgrades), rates={};
+   const verified=validateSave(validated.save),{save}=verified, owned=new Set(save.upgrades), rates={};
    for(const d of BUILDING_DEFINITIONS){
      for(const [id,base] of Object.entries(d.production)){
        let bonus=0;
@@ -83,7 +83,7 @@ export function createSaveCodec({resources,research,upgrades,buildings,productio
        rates[id]=(rates[id]??0)+rate*save.buildings[d.id];
      }
    }
-   const result=calculateOffline(validated,now,policy,rates);
+   const result=calculateOffline(verified,now,policy,rates);
    return {validated:validateSave({...result.save,gameVersion:version}),summary:result.summary};
   },
   restore(validated){
@@ -137,13 +137,21 @@ export function createSaveManager(codec,{getStorage,now=()=>Date.now(),offlinePo
      return ok('Local save loaded.');
    }catch(e){blocked=true;return fail('Local save could not be loaded; existing data protected',e);}
   },
+  checkExternalChange(){
+   try{verifyCurrent(getStorage());return true;}catch(e){return fail('Local save conflict',e);}
+  },
   resumeOffline(){
    offlineSummary=null;
    if(!offlinePolicy||blocked||observed===null)return false;
    try{
      const storage=getStorage();verifyCurrent(storage);
      // A hidden-session claim starts from the checkpoint created at suspension.
-     checkpointOffline(storage,parseSave(observed));
+     const checkpoint=parseSave(observed);
+     const live=codec.capture(checkpoint.save.savedAt);
+     // Never replace progress changed after suspension (for example an asynchronous import).
+     const progress=x=>JSON.stringify([x.resources,[...x.research].sort(),[...x.upgrades].sort(),x.buildings]);
+     if(progress(live)!==progress(checkpoint.save))throw new Error('Live progress changed after checkpoint; no offline reward applied');
+     checkpointOffline(storage,checkpoint);
      return ok('Offline progress saved.');
    }catch(e){return fail('Offline reward not applied',e);}
   },

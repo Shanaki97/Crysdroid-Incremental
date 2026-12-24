@@ -7,7 +7,7 @@ import {buildingsFor} from './buildings.js';
 import {upgradesFor} from './upgrades.js';
 import {actionsFor} from './actions.js';
 import {researchFor} from './research.js';
-import {createSaveCodec,createSaveManager,MAX_SAVE_BYTES} from './save.js';
+import {createSaveCodec,createSaveManager,MAX_SAVE_BYTES,SAVE_KEY} from './save.js';
 const research=researchFor(resources);
 const upgrades=upgradesFor(resources,research);
 const actions=actionsFor(resources,upgrades);
@@ -18,7 +18,8 @@ const saves=createSaveManager(codec,{getStorage:()=>window.localStorage,offlineP
 saves.load();
 const ui=bindUI(CONFIG,resources,actions,research,buildings,production,upgrades);
 const engine=createEngine(CONFIG,ui.render,[resources,research,upgrades,buildings,production]);
-ui.pause.addEventListener('click',()=>engine.running?engine.pause():engine.start());
+let externalConflict=false;
+ui.pause.addEventListener('click',()=>{if(engine.running)engine.pause();else if(!externalConflict)engine.start();});
 const get=id=>document.getElementById(id);
 const number=n=>new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(n);
 function duration(seconds){
@@ -42,7 +43,7 @@ function showSaveStatus(){
  const s=saves.status();get('save-status').textContent=s.message;get('save-status').dataset.error=String(s.error);
  get('last-saved').textContent=s.lastSavedAt===null?'Not saved yet':'Last saved: '+new Date(s.lastSavedAt).toLocaleString();
 }
-function saveNow(){const result=saves.save();showSaveStatus();return result;}
+function saveNow(){const result=saves.save();if(!result&&saves.status().blocked&&saves.status().message.includes('another tab')){externalConflict=true;engine.pause();ui.pause.disabled=true;}showSaveStatus();return result;}
 get('save-now').addEventListener('click',saveNow);
 get('export-save').addEventListener('click',()=>{
  try{
@@ -59,13 +60,13 @@ fileInput.addEventListener('change',async()=>{
    if(file.size>MAX_SAVE_BYTES)throw new Error('Backup exceeds 1 MB');
    const text=await file.text();
    if(!window.confirm('Replace all current progress and the local save with this backup?'))return;
-   if(saves.importText(text)){ui.clearFeedback();engine.refresh();showOfflineSummary();}
+   if(saves.importText(text)){externalConflict=false;ui.pause.disabled=false;checkpointed=false;ui.clearFeedback();engine.refresh();showOfflineSummary();}
    showSaveStatus();
  }catch(e){get('save-status').textContent='Import failed: '+e.message;get('save-status').dataset.error='true';}
 });
 ui.reset.addEventListener('click',()=>{
  if(!window.confirm('Permanently delete local progress and start a new game? Export a backup first if needed.'))return;
- if(saves.clear()){engine.reset();ui.clearFeedback();showOfflineSummary();}
+ if(saves.clear()){externalConflict=false;ui.pause.disabled=false;checkpointed=false;engine.reset();ui.clearFeedback();showOfflineSummary();}
  showSaveStatus();
 });
 // One suspension checkpoint per hidden/pagehide cycle. Returning from BFCache
@@ -81,17 +82,16 @@ function resume(){
  suspended=false;
  if(checkpointed){saves.resumeOffline();showSaveStatus();showOfflineSummary();}
  checkpointed=false;engine.refresh();
- if(wasRunning)engine.start();
+ if(wasRunning&&!externalConflict&&!saves.status().blocked)engine.start();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else resume();});
 window.addEventListener('pagehide',suspend);
 window.addEventListener('pageshow',resume);
-window.addEventListener('storage',event=>{if(event.key==='crysdroid-incremental.save'||event.key===null){
- // Detect stale tabs on the next save/claim; stop active production immediately.
- engine.pause();
- get('save-status').textContent='Local save changed in another tab. Reload before continuing.';
- get('save-status').dataset.error='true';
-}});
+window.addEventListener('storage',event=>{
+ if((event.key===SAVE_KEY||event.key===null)&&!saves.checkExternalChange()){
+   externalConflict=true;checkpointed=false;engine.pause();ui.pause.disabled=true;showSaveStatus();
+ }
+});
 setInterval(()=>{if(!document.hidden&&!suspended)saveNow();},CONFIG.autoSaveMs);
 showSaveStatus();showOfflineSummary();
 if(!document.hidden)engine.start();else {engine.pause();suspend();wasRunning=true;}

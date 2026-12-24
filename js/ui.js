@@ -1,4 +1,6 @@
-export const formatResource = n => new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(n);
+const resourceFormatter=new Intl.NumberFormat('en',{maximumFractionDigits:3});
+export const formatResource=n=>resourceFormatter.format(n);
+const setText=(node,text)=>{if(node.textContent!==text)node.textContent=text;};
 export function bindUI(config,resources,actions,research,buildings,production,upgrades){
  const get=id=>document.getElementById(id);
  const pause=get('pause'),reset=get('reset'),list=get('resource-list');
@@ -56,11 +58,11 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    for(const r of visible){
      if(!rows.has(r.id))rows.set(r.id,createRow(r));
      const row=rows.get(r.id);
-     row.amount.textContent=formatResource(r.amount);
-     row.capacity.textContent=r.capacity===null?'Capacity not configured':'/ '+formatResource(r.capacity);
+     setText(row.amount,formatResource(r.amount));
+     setText(row.capacity,r.capacity===null?'Capacity not configured':'/ '+formatResource(r.capacity));
      row.meter.hidden=r.capacity===null||r.capacity===0;
      row.meter.max=r.capacity||1;row.meter.value=r.amount;
-     row.rates.textContent='+'+formatResource(r.generation)+'/s · −'+formatResource(r.consumption)+'/s';
+     setText(row.rates,'+'+formatResource(r.generation)+'/s · −'+formatResource(r.consumption)+'/s');
    }
  }
  const researchList=get('research-list'),feedback=get('research-feedback');
@@ -82,7 +84,10 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    return {root,status,button};
  }
  function renderResearch(){
-   for(const r of research.all()){
+   const allResearch=research.all();
+   setText(get('research-progress'),research.completedIds().length+' / '+allResearch.length+' completed');
+   setText(get('progress-hint'),!research.isCompleted('summoning')?'Gather Mana to research Summoning (150 Mana).':!research.isCompleted('wisp-research')?'Research Wisps (250 Mana) to unlock your first building.':buildings.get('wisp-hut').quantity===0?'Build a Wisp Hut to begin passive production.':'Improve your Mana economy with buildings and upgrades.');
+   for(const r of allResearch){
      if(!researchRows.has(r.id))researchRows.set(r.id,createResearchRow(r));
      const row=researchRows.get(r.id);
      row.root.dataset.status=r.status;
@@ -124,13 +129,13 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    for(const b of visible){
      if(!buildingRows.has(b.id))buildingRows.set(b.id,createBuildingRow(b));
      const row=buildingRows.get(b.id);
-     row.quantity.textContent='Owned: '+formatResource(b.quantity);
-     row.effect.textContent=Object.entries(b.production).map(([id,n])=>'+'+formatResource(n)+' '+resources.get(id).name+'/s per building').join(', ');
-     row.total.textContent='Total: '+Object.entries(b.production).map(([id,n])=>'+'+formatResource(n*b.quantity)+' '+resources.get(id).name+'/s').join(', ');
+     setText(row.quantity,'Owned: '+formatResource(b.quantity));
+     setText(row.effect,Object.entries(b.production).map(([id,n])=>'+'+formatResource(n)+' '+resources.get(id).name+'/s per building').join(', '));
+     setText(row.total,'Total: '+Object.entries(b.production).map(([id,n])=>'+'+formatResource(n*b.quantity)+' '+resources.get(id).name+'/s').join(', '));
      const q=buildings.quote(b.id,buyQuantity);
-     row.cost.textContent=!q.priceValid?'Cost exceeds supported range':q.count===0?'No affordable buildings':'Total cost ('+q.count+'): '+Object.entries(q.cost).map(([id,n])=>formatResource(n)+' '+resources.get(id).name).join(' + ');
+     setText(row.cost,!q.priceValid?'Cost exceeds supported range':q.count===0?'No affordable buildings':'Total cost ('+q.count+'): '+Object.entries(q.cost).map(([id,n])=>formatResource(n)+' '+resources.get(id).name).join(' + '));
      row.button.disabled=!q.available;
-     row.button.textContent='Build '+(buyQuantity==='max'?q.count:buyQuantity)+' × '+b.name;
+     setText(row.button,'Build '+(buyQuantity==='max'?q.count:buyQuantity)+' × '+b.name);
      row.root.dataset.status=q.available?'available':'unaffordable';
    }
  }
@@ -162,7 +167,9 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    return {root,status,button};
  }
  function renderUpgrades(){
-   for(const u of upgrades.all()){
+   const allUpgrades=upgrades.all(),available=allUpgrades.filter(u=>u.researchMet||u.requiredResearch==='wisp-research');
+   setText(get('upgrade-progress'),upgrades.completedIds().length+' / '+available.length+' Mana Age upgrades purchased');
+   for(const u of allUpgrades){
      if(!upgradeRows.has(u.id))upgradeRows.set(u.id,createUpgradeRow(u));
      const row=upgradeRows.get(u.id);
      row.root.dataset.status=u.status;row.button.disabled=!u.available;
@@ -174,10 +181,10 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    }
  }
  return {pause,reset,clearFeedback,render(state){
-   get('status').textContent=state.running?'Running':'Paused';
-   get('elapsed').textContent=(state.elapsedMs/1000).toFixed(1)+' s';
-   get('ticks').textContent=String(state.ticks);
-   pause.textContent=state.running?'Pause engine':'Resume engine';
+   setText(get('status'),state.running?'Running':'Paused');
+   setText(get('elapsed'),(state.elapsedMs/1000).toFixed(1)+' s');
+   setText(get('ticks'),String(state.ticks));
+   setText(pause,state.running?'Pause engine':'Resume engine');
    renderResources();
    renderAction();
    renderResearch();

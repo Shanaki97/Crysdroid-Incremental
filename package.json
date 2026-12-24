@@ -1,9 +1,11 @@
 {
   "name": "crysdroid-incremental",
-  "version": "0.0.9",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/resources.test.js && node tests/actions.test.js && node tests/research.test.js && node tests/buildings.test.js && node tests/upgrades.test.js && node tests/storage.test.js && node tests/save.test.js && node tests/offline.test.js"
+    "test": "node tests/engine.test.js && node tests/resources.test.js && node tests/actions.test.js && node tests/research.test.js && node tests/buildings.test.js && node tests/upgrades.test.js && node tests/storage.test.js && node tests/save.test.js && node tests/offline.test.js && node tests/alpha.test.js",
+    "simulate": "node scripts/report.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   }
 }

@@ -1,4 +1,11 @@
 # Changelog
+## 0.1.0 — Phase 010
+- Mana Age playable alpha: economy simulation, bottleneck audit and compatibility checks.
+- Fixed stale-tab resume and offline live-state rollback; preserve zero-time balances.
+- Reduced render frequency to simulation ticks, improved progress guidance and readability.
+- Added isolated development sandbox, simulation CLI, versioned Pages build and test-gated deployment workflow.
+- No balancing changes, new resources, research or gameplay content.
+
 ## 0.0.9 — Phase 009
 - Added timestamp-based passive offline generation (100%, configurable 8-hour cap), storage limits and welcome-back summary.
 - Checkpoint balances and timestamps before awarding rewards; protect future timestamps and reject stale local writes when detected.

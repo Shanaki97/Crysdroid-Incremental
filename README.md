@@ -1,6 +1,9 @@
 # Crysdroid-Incremental
 A browser-based incremental game in development.
 
+## v0.1.0 — Phase 010: Mana Age playable alpha
+Consolidates Mana economy and schema 1 compatibility without changing balance. See [alpha audit](docs/ALPHA-AUDIT.md). Run npm test, npm run simulate, or open /dev/index.html on a local HTTP server for an isolated in-memory sandbox. To publish the tested, cache-busted site, select Settings > Pages > Source > GitHub Actions, then Actions > Test and deploy Pages > Run workflow (main). npm run build:pages generates _site and release.json; only game assets are published. No Wood/Stone or advanced systems added.
+
 ## v0.0.9 — Phase 009
 Offline production is 100% of passive rates for up to 8 hours per continuous absence (configurable in js/config.js), limited by remaining storage. Local saves from 0.0.8 retain schema 1. Startup and return from a hidden tab calculate from the saved timestamp; checkpoint balances and timestamp together before displaying a reward. No manual-click gains, construction, research or purchases while away. Future timestamps earn nothing and the timestamp high-water mark is preserved until the clock catches up. Invalid timestamps remain protected by existing save validation. Imports restore exact balances without offline rewards. An explicit manual pause stops active simulation but not a subsequent hidden/closed absence. Hidden/pagehide events share one checkpoint; returning resumes active simulation only if it was running before hiding. A failed checkpoint grants no offline reward. Local storage comparison rejects stale-tab writes when detected; simultaneous tabs are not a fully transactional multiplayer system. Prefer one tab; local saves and browser clocks are not tamper-proof. No cloud save.
 

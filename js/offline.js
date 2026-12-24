@@ -11,7 +11,7 @@ export function calculateOffline(validated,now,policy,rates){
    if(!Number.isFinite(rate)||rate<0)throw new RangeError('Invalid offline rate');
    if(rate===0||capacities[id]===null||!Object.hasOwn(balances,id))continue;
    const potential=rate*creditedSeconds*policy.efficiency;
-   const target=Math.min(capacities[id],Math.round((balances[id]+potential)*1e9)/1e9);
+   const target=potential===0?balances[id]:Math.min(capacities[id],Math.round((balances[id]+potential)*1e9)/1e9);
    const earned=Math.max(0,target-balances[id]);
    balances[id]+=earned;
    rewards.push({id,rate,potential,earned,discarded:Math.max(0,potential-earned)});
