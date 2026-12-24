@@ -1,6 +1,9 @@
 # Crysdroid-Incremental
 A browser-based incremental game in development.
 
+## v0.0.7 — Phase 007
+Mana Well: 5,000 Mana, +5,000 max Mana, no explicit prerequisite. Mana Chamber deferred (ambiguous Wood/Stone cost and unavailable resources). Totem: 700 Wood, 0.9 building cost factor, locked until Wood Research. Shared capacity quotes and exact per-unit rounded exponential cost calculation. ×1/×10/×25 are all-or-nothing; Max buys the largest affordable count using current balances, without future production. No save/offline changes.
+
 ## v0.0.6 — Phase 006
 Seven one-time upgrades, additive manual and per-hut production bonuses, and four Mana storage bonuses. Mana Pylon requires future Pylon Research and remains locked. Hut upgrades require Wisp Research (provisional category gate); no sequential upgrade prerequisites are specified in the workbook, so none are added. Base click gain remains provisional +1. Reset clears purchases and effects. No saves/offline gain.
 

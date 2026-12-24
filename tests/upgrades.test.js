@@ -14,7 +14,7 @@ import {CONFIG} from '../js/config.js';
 function upgradeChecks(createUpgradeStore,createResourceStore,resourceDefs,createResearchStore,researchDefs,createActions,actionDefs,createBuildingStore,buildingDefs,createProductionSystem,upgradeDefs,createEngine,CONFIG){
  const s=createResourceStore(resourceDefs),r=createResearchStore(researchDefs,s),u=createUpgradeStore(upgradeDefs,s,r),a=createActions(actionDefs,s,u),b=createBuildingStore(buildingDefs,s,r,u),p=createProductionSystem(s,b);
  let n=0;const check=(x,m)=>{if(!x)throw Error(m);n++;};const close=(a,b)=>Math.abs(a-b)<1e-8;const fill=()=>s.add('mana',s.get('mana').capacity);
- check(u.all().length===7&&u.get('mana-pentagram').cost.mana===100&&u.get('mana-crystal').cost.mana===500&&u.get('mana-orb').cost.mana===2500&&u.get('mana-pylon').cost.mana===10000,'source costs');
+ check(u.all().length===9&&u.get('mana-pentagram').cost.mana===100&&u.get('mana-crystal').cost.mana===500&&u.get('mana-orb').cost.mana===2500&&u.get('mana-pylon').cost.mana===10000,'source costs');
  check(!u.purchase('mana-pentagram')&&a.get('gather-mana').gain===1,'insufficient funds/base');
  fill();check(!u.purchase('hut-upgrade-1')&&s.get('mana').amount===500,'hut gate');
  check(u.purchase('mana-pentagram')&&s.get('mana').amount===400&&s.get('mana').capacity===1000&&a.get('gather-mana').gain===2,'pentagram');

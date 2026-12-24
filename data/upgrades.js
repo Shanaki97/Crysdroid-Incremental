@@ -125,5 +125,36 @@ export const UPGRADE_DEFINITIONS = Object.freeze([
     },
     "capacityBonus": {},
     "source": "Overall!D12:F12; Creature Calculation!E14:G14; Wisp Research gate inferred"
-  }
+  },
+{
+  "id": "mana-well",
+  "name": "Mana Well",
+  "category": "Mana Storage",
+  "cost": {
+    "mana": 5000
+  },
+  "requiredResearch": null,
+  "prerequisites": [],
+  "manualBonus": {},
+  "buildingBonus": {},
+  "capacityBonus": {
+    "mana": 5000
+  },
+  "source": "Overall!D90:F90; Creature Calculation!A20:C20"
+},
+{
+  "id": "totem",
+  "name": "Totem",
+  "category": "Housing",
+  "cost": {
+    "wood": 700
+  },
+  "requiredResearch": "wood-research",
+  "prerequisites": [],
+  "manualBonus": {},
+  "buildingBonus": {},
+  "capacityBonus": {},
+  "buildingCostMultiplier": 0.9,
+  "source": "Overall!D35:F35; Overall!H15:K17; Creature Calculation!B39:B41"
+}
 ].map(d=>Object.freeze({...d,cost:Object.freeze(d.cost),prerequisites:Object.freeze(d.prerequisites),manualBonus:Object.freeze(d.manualBonus),buildingBonus:Object.freeze(Object.fromEntries(Object.entries(d.buildingBonus).map(([id,v])=>[id,Object.freeze(v)]))),capacityBonus:Object.freeze(d.capacityBonus)})));

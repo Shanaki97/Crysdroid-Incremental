@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="site-header"><div><h1>Crysdroid Incremental</h1><p>Upgrades and progression</p></div><span id="version" class="version"></span></header>
+<header class="site-header"><div><h1>Crysdroid Incremental</h1><p>Storage and bulk construction</p></div><span id="version" class="version"></span></header>
 <main>
   <aside class="sidebar" aria-label="Resources">
     <h2>Resources</h2>
@@ -21,7 +21,7 @@
       <button id="tab-research" role="tab" aria-selected="false" aria-controls="panel-research" tabindex="-1" type="button">Research</button>
       <button id="tab-upgrades" role="tab" aria-selected="false" aria-controls="panel-upgrades" tabindex="-1" type="button">Upgrades</button>
     </nav>
-    <section id="panel-buildings" role="tabpanel" aria-labelledby="tab-buildings" tabindex="0"><h2>Buildings</h2><p id="building-note" class="note">Summon creatures to automate resource generation.</p><div id="building-preview" class="empty">No buildings available. Complete Wisp Research.</div><div id="building-list" class="research-list"></div><p id="building-feedback" role="status" class="note"></p></section>
+    <section id="panel-buildings" role="tabpanel" aria-labelledby="tab-buildings" tabindex="0"><h2>Buildings</h2><p id="building-note" class="note">Summon creatures to automate resource generation.</p><div id="building-preview" class="empty">No buildings available. Complete Wisp Research.</div><div id="bulk-controls" class="bulk-controls" role="group" aria-label="Building purchase quantity" hidden><span>Purchase quantity</span><button type="button" data-buy="1" aria-pressed="true">×1</button><button type="button" data-buy="10" aria-pressed="false">×10</button><button type="button" data-buy="25" aria-pressed="false">×25</button><button type="button" data-buy="max" aria-pressed="false">Max</button></div><div id="building-list" class="research-list"></div><p id="building-feedback" role="status" class="note"></p></section>
     <section id="panel-research" role="tabpanel" aria-labelledby="tab-research" tabindex="0" hidden><h2>Research</h2><p class="note">Spend Mana to complete research and unlock new discoveries.</p><div id="research-list" class="research-list"></div><p id="research-feedback" class="note" role="status"></p></section>
     <section id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" tabindex="0" hidden><h2>Upgrades</h2><p class="note">Purchase permanent bonuses for this session. Costs and effects follow the workbook.</p><div id="upgrade-list"></div><p id="upgrade-feedback" class="note" role="status"></p></section>
     <details class="diagnostics"><summary>Development diagnostics</summary>
@@ -31,7 +31,7 @@
     </details>
   </div>
 </main>
-<footer>Phase 006 · Upgrade System</footer>
+<footer>Phase 007 · Storage &amp; Cost Scaling</footer>
 <script type="module" src="./js/game.js"></script>
 </body>
 </html>

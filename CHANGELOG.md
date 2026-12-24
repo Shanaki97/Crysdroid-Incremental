@@ -1,4 +1,10 @@
 # Changelog
+## 0.0.7 — Phase 007
+- Added Mana Well and future locked Totem; deferred Mana Chamber pending Wood/Stone cost interpretation.
+- Centralized capacity changes and exact rational exponential pricing, with discounts outside the exponent.
+- Added ×1, ×10, ×25 and Max bulk purchases, full-cost previews and atomic transactions.
+- Added bulk/storage tests; no saves or offline production.
+
 ## 0.0.6 — Phase 006
 - Added seven one-time upgrades, prerequisite checks, atomic purchases and completion tracking.
 - Added four manual Mana bonuses with storage effects, three additive Wisp Hut production bonuses and live UI updates.

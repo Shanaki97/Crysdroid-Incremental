@@ -1,24 +1,38 @@
 import {BUILDING_DEFINITIONS} from '../data/buildings.js';
+import {quoteCapacity,applyCapacity,unitBuildingCost,addCosts} from './modifiers.js';
 export function createBuildingStore(definitions,resources,research,upgrades=null){
  const byId=new Map(definitions.map(d=>[d.id,d]));
  const quantities=new Map(definitions.map(d=>[d.id,0]));
  const resolve=id=>{const d=byId.get(id);if(!d)throw new RangeError('Unknown building: '+id);return d;};
  function effectiveProduction(d){return Object.fromEntries(Object.entries(d.production).map(([key,rate])=>[key,Math.round((rate+(upgrades?.buildingBonus(d.id,key)??0))*1e9)/1e9]));}
+ function unlocked(d){return research.isCompleted(d.requiredResearch)&&research.isUnlocked('building',d.id);}
+ function quote(id,requested=1){
+   if(requested!=='max'&&(!Number.isSafeInteger(requested)||requested<1))throw new RangeError('Invalid purchase quantity');
+   const d=resolve(id),owned=quantities.get(id),isUnlocked=unlocked(d),factors=upgrades?.buildingCostFactors()??[];
+   const max=requested==='max';
+   let count=0,cost={},priceValid=true;
+   while(max||count<requested){
+     if(max&&!isUnlocked)break;
+     const next=addCosts(cost,unitBuildingCost(d,owned+count,factors));
+     if(next===null){if(!max)priceValid=false;break;}
+     if(max&&(!resources.canAfford(next)||quoteCapacity(resources,d.capacityBonus,count+1)===null))break;
+     cost=next;count++;
+   }
+   const capacity=quoteCapacity(resources,d.capacityBonus,count);
+   const complete=max?count>0:count===requested;
+   return {count,cost,priceValid,available:isUnlocked&&complete&&priceValid&&capacity!==null&&resources.canAfford(cost),affordable:complete&&priceValid&&resources.canAfford(cost),capacity};
+ }
  function get(id){
-  const d=resolve(id),quantity=quantities.get(id);
-  const cost=Object.fromEntries(Object.entries(d.baseCost).map(([key,base])=>[key,Math.floor(base*Math.pow(d.costGrowth,quantity))]));
-  const priceValid=Object.values(cost).every(Number.isSafeInteger);
-  const unlocked=research.isCompleted(d.requiredResearch)&&research.isUnlocked('building',id);
-  const capacityReady=Object.entries(d.capacityBonus).every(([key,bonus])=>{const r=resources.get(key);return r.capacity!==null&&Number.isSafeInteger(r.capacity+bonus);});
-  const affordable=priceValid&&resources.canAfford(cost);
-  return {...d,baseCost:{...d.baseCost},production:effectiveProduction(d),capacityBonus:{...d.capacityBonus},quantity,cost,priceValid,unlocked,affordable,available:unlocked&&affordable&&capacityReady};
+  const d=resolve(id),quantity=quantities.get(id),q=quote(id);
+  return {...d,baseCost:{...d.baseCost},production:effectiveProduction(d),capacityBonus:{...d.capacityBonus},quantity,cost:q.cost,priceValid:q.priceValid,unlocked:unlocked(d),affordable:q.affordable,available:q.available};
  }
  return {
-  get,all(){return definitions.map(d=>get(d.id));},
-  purchase(id){
-   const b=get(id);if(!b.available||!resources.spend(b.cost))return false;
-   quantities.set(id,b.quantity+1);
-   for(const [key,bonus] of Object.entries(b.capacityBonus))resources.setCapacity(key,resources.get(key).capacity+bonus);
+  get,all(){return definitions.map(d=>get(d.id));},quote,
+  purchase(id,requested=1){
+   const q=quote(id,requested);
+   if(!q.available||!resources.spend(q.cost))return false;
+   quantities.set(id,quantities.get(id)+q.count);
+   applyCapacity(resources,q.capacity);
    return true;
   },
   rates(){

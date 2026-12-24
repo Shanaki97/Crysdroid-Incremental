@@ -94,6 +94,9 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    }
  }
  const buildingList=get('building-list'),buildingFeedback=get('building-feedback'),buildingRows=new Map();
+ let buyQuantity=1;
+ const bulkControls=get('bulk-controls'),bulkButtons=[...bulkControls.querySelectorAll('button')];
+ bulkButtons.forEach(button=>button.addEventListener('click',()=>{buyQuantity=button.dataset.buy==='max'?'max':Number(button.dataset.buy);bulkButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===button)));renderBuildings();}));
  function createBuildingRow(b){
    const root=document.createElement('article');root.className='research-card building-card';
    const title=document.createElement('h3');title.textContent=b.name;
@@ -106,7 +109,8 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    const cost=document.createElement('p');cost.className='note';
    const button=document.createElement('button');button.type='button';
    button.addEventListener('click',()=>{
-     if(buildings.purchase(b.id)){production.refreshRates();buildingFeedback.textContent=b.name+' constructed.';}
+     const q=buildings.quote(b.id,buyQuantity);
+     if(buildings.purchase(b.id,buyQuantity)){production.refreshRates();buildingFeedback.textContent=q.count+' × '+b.name+' constructed.';}
      renderResources();renderAction();renderResearch();renderBuildings();renderUpgrades();
    });
    root.append(title,quantity,effect,capacity,total,cost,button);buildingList.append(root);
@@ -114,7 +118,7 @@ export function bindUI(config,resources,actions,research,buildings,production,up
  }
  function renderBuildings(){
    const visible=buildings.all().filter(b=>b.unlocked);
-   get('building-preview').hidden=visible.length>0;
+   get('building-preview').hidden=visible.length>0;bulkControls.hidden=visible.length===0;
    const ids=new Set(visible.map(b=>b.id));
    for(const [id,row] of buildingRows)if(!ids.has(id)){row.root.remove();buildingRows.delete(id);}
    for(const b of visible){
@@ -123,10 +127,11 @@ export function bindUI(config,resources,actions,research,buildings,production,up
      row.quantity.textContent='Owned: '+formatResource(b.quantity);
      row.effect.textContent=Object.entries(b.production).map(([id,n])=>'+'+formatResource(n)+' '+resources.get(id).name+'/s per building').join(', ');
      row.total.textContent='Total: '+Object.entries(b.production).map(([id,n])=>'+'+formatResource(n*b.quantity)+' '+resources.get(id).name+'/s').join(', ');
-     row.cost.textContent=b.priceValid?'Next cost: '+Object.entries(b.cost).map(([id,n])=>formatResource(n)+' '+resources.get(id).name).join(' + '):'Cost exceeds supported range';
-     row.button.disabled=!b.available;
-     row.button.textContent='Build '+b.name;
-     row.root.dataset.status=b.available?'available':'unaffordable';
+     const q=buildings.quote(b.id,buyQuantity);
+     row.cost.textContent=!q.priceValid?'Cost exceeds supported range':q.count===0?'No affordable buildings':'Total cost ('+q.count+'): '+Object.entries(q.cost).map(([id,n])=>formatResource(n)+' '+resources.get(id).name).join(' + ');
+     row.button.disabled=!q.available;
+     row.button.textContent='Build '+(buyQuantity==='max'?q.count:buyQuantity)+' × '+b.name;
+     row.root.dataset.status=q.available?'available':'unaffordable';
    }
  }
  const upgradeList=get('upgrade-list'),upgradeRows=new Map(),upgradeGroups=new Map();
@@ -145,6 +150,7 @@ export function bindUI(config,resources,actions,research,buildings,production,up
    for(const [id,n] of Object.entries(u.manualBonus))parts.push('+'+formatResource(n)+' Mana/click');
    for(const [id,rates] of Object.entries(u.buildingBonus))for(const [key,n] of Object.entries(rates))parts.push('+'+formatResource(n)+' '+resources.get(key).name+'/s per '+buildings.get(id).name);
    for(const [id,n] of Object.entries(u.capacityBonus))parts.push('+'+formatResource(n)+' maximum '+resources.get(id).name);
+   if(u.buildingCostMultiplier!==undefined)parts.push(formatResource((1-u.buildingCostMultiplier)*100)+'% lower building costs');
    effect.textContent=parts.join(' · ');
    const status=document.createElement('p');status.className='research-status';
    const button=document.createElement('button');button.type='button';
@@ -160,7 +166,7 @@ export function bindUI(config,resources,actions,research,buildings,production,up
      if(!upgradeRows.has(u.id))upgradeRows.set(u.id,createUpgradeRow(u));
      const row=upgradeRows.get(u.id);
      row.root.dataset.status=u.status;row.button.disabled=!u.available;
-     const researchName=u.requiredResearch==='pylon-research'?'Pylon Research (future phase)':u.requiredResearch?research.get(u.requiredResearch).name:'';
+     const researchName=u.requiredResearch?(research.all().find(r=>r.id===u.requiredResearch)?.name??(u.requiredResearch.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ')+' (future phase)')):'';
      const message=u.completed?'Purchased':!u.researchMet?'Requires '+researchName:u.missing.length?'Requires '+u.missing.map(id=>upgrades.get(id).name).join(', '):u.capacityBlocked?'Increase storage capacity':u.available?'Ready to purchase':'Not enough resources';
      const label=u.completed?'Purchased':u.status==='locked'?'Locked':'Purchase';
      if(row.status.textContent!==message)row.status.textContent=message;
