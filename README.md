@@ -1,6 +1,9 @@
 # Crysdroid-Incremental
 A browser-based incremental game in development.
 
+## v0.0.3 — Phase 003
+Gather Mana is the first manual action. Provisional base gain: 1 Mana per click in data/actions.js; Overall!B3 names the action but does not specify its unupgraded gain. Mana starts at 0 / 500. The button is disabled at capacity and reenabled after spending or reset. Manual actions are independent of simulation pause. No automatic production or persistence.
+
 ## v0.0.2 — Phase 002
 Resource system and game interface. Nine resource definitions sourced from Elementalist Idle.xlsx; Mana is the only initially visible resource. See [data documentation](data/README.md) for exact workbook references and unresolved capacities. Zero starting amounts and rates are development defaults, not approved balance.
 
@@ -18,7 +21,7 @@ Use GitHub Pages (Settings > Pages > Deploy from a branch > main > / (root)), or
 - js/production.js, js/upgrades.js: reserved system hooks; js/save.js: reserved persistence schema.
 - assets/: reserved custom asset directories.
 
-Resource rates are metadata only: no automatic generation or consumption is active. Resources with unknown capacity cannot receive additions until configured. The sidebar stays present during tab navigation; it is not a save system. Engine pauses when page is hidden; resume manually. Development reset restores initial resource state and diagnostics. No actions, building purchases, research, upgrades, lore changes or saves.
+Resource rates are metadata only: no automatic generation or consumption is active. Resources with unknown capacity cannot receive additions until configured. The sidebar stays present during tab navigation; it is not a save system. Engine pauses when page is hidden; resume manually. Development reset restores initial resource state and diagnostics. No building purchases, research, upgrades, lore changes or saves.
 
 ## Test
-With Node.js installed, run `npm test` (no dependencies to install). Browser smoke test: verify Mana 0 / 500, no other visible resources, all three tabs work without changing the sidebar, keyboard arrows navigate tabs, no purchase or gather actions, diagnostic ticks run and pause/reset, and mobile layout fits.
+With Node.js installed, run `npm test` (no dependencies to install). Browser smoke test: verify Mana 0 / 500, no other visible resources, all three tabs work without changing the sidebar, keyboard arrows navigate tabs, Gather Mana works across tabs, clamps at 500, disables at capacity and resets to zero; no purchase actions, diagnostic ticks run and pause/reset, and mobile layout fits.

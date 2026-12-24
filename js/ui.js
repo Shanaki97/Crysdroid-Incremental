@@ -1,5 +1,5 @@
 export const formatResource = n => new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(n);
-export function bindUI(config,resources){
+export function bindUI(config,resources,actions){
  const get=id=>document.getElementById(id);
  const pause=get('pause'),reset=get('reset'),list=get('resource-list');
  get('version').textContent='v'+config.version;
@@ -26,6 +26,16 @@ export function bindUI(config,resources){
    });
  });
  select(0);
+ const gather=get('gather-mana'), gatherInfo=get('gather-info');
+ function renderAction(){
+   const action=actions.get('gather-mana');
+   gather.disabled=!action.available;
+   const title=action.name+' (+'+formatResource(action.baseGain)+')';
+   if(gather.textContent!==title)gather.textContent=title;
+   const message=action.atCapacity?'Mana storage full.':action.available?'+'+formatResource(action.baseGain)+' Mana per click':'Action unavailable.';
+   if(gatherInfo.textContent!==message)gatherInfo.textContent=message;
+ }
+ gather.addEventListener('click',()=>{actions.execute('gather-mana');renderResources();renderAction();});
  let rows=new Map();
  function createRow(r){
    const make=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e;};
@@ -59,5 +69,6 @@ export function bindUI(config,resources){
    get('ticks').textContent=String(state.ticks);
    pause.textContent=state.running?'Pause engine':'Resume engine';
    renderResources();
+   renderAction();
  }};
 }

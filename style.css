@@ -27,3 +27,5 @@ button:hover{background:#354e61}button:focus-visible,summary:focus-visible,secti
 summary{cursor:pointer;color:var(--muted)}
 footer{border-top:1px solid var(--border);border-bottom:0}
 @media(max-width:700px){main{grid-template-columns:1fr;gap:16px}.sidebar{position:static}.site-header{align-items:flex-start}}
+
+.manual-actions{border-top:1px solid var(--border);padding-top:16px;margin-top:8px}.manual-actions button{width:100%;border-color:#a78bfa;background:#32294c;color:#e9ddff;font-weight:600;min-height:48px}.manual-actions button:hover:not(:disabled){background:#473763}.manual-actions button:disabled{opacity:.55;cursor:not-allowed}.manual-actions .note{font-size:13px;margin:8px 0 0}

@@ -2,3 +2,6 @@
 Resource definitions are sourced from Elementalist Idle.xlsx, Overall!A3:A19 (odd rows). Mana's base capacity is 500 from Creature Calculation!B4:B5 ("Max Base"), used in its Mana Max formula B3. The same base appears in the general Max Storage calculation B1, but the workbook does not explicitly establish independent initial caps for each other resource; they remain null until approved.
 
 All resources start at zero with zero rates as a neutral development state, not a finalized starting balance. Only Mana is initially visible per Phase 002. Other content databases will be introduced when their mechanics are approved. No building costs, research costs, or upgrade effects are imported or active in this phase.
+
+## Manual actions (Phase 003)
+Overall!B3 names Gather Mana. Overall!D4:F7 and D53:F53 list future upgrades; their effects are not applied. No unupgraded click value is specified, so data/actions.js uses 1 Mana per click as an explicitly provisional test value.

@@ -7,11 +7,12 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="site-header"><div><h1>Crysdroid Incremental</h1><p>Resource system foundation</p></div><span id="version" class="version"></span></header>
+<header class="site-header"><div><h1>Crysdroid Incremental</h1><p>Manual Mana gathering</p></div><span id="version" class="version"></span></header>
 <main>
   <aside class="sidebar" aria-label="Resources">
     <h2>Resources</h2>
     <div id="resource-list"></div>
+    <div class="manual-actions" aria-label="Manual actions"><button id="gather-mana" type="button" disabled>Gather Mana</button><p id="gather-info" class="note" aria-live="polite"></p></div>
     <noscript>JavaScript is required.</noscript>
   </aside>
   <div class="workspace">
@@ -26,11 +27,11 @@
     <details class="diagnostics"><summary>Development diagnostics</summary>
       <div class="metrics"><article><h3>Engine status</h3><output id="status">Starting</output></article><article><h3>Session time</h3><output id="elapsed">0.0 s</output></article><article><h3>Simulation ticks</h3><output id="ticks">0</output></article></div>
       <div class="controls"><button id="pause" type="button">Pause engine</button><button id="reset" type="button">Reset development state</button></div>
-      <p class="note">Engine pauses when the tab is hidden; resume manually. Reset clears temporary resource state. No permanent saves or gameplay actions yet.</p>
+      <p class="note">Engine pauses when the tab is hidden; resume manually. Reset clears temporary resource state. No permanent saves; manual gathering is available.</p>
     </details>
   </div>
 </main>
-<footer>Phase 002 · Resource System &amp; Game Interface</footer>
+<footer>Phase 003 · Gather Mana &amp; Manual Actions</footer>
 <script type="module" src="./js/game.js"></script>
 </body>
 </html>
